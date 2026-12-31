@@ -29,12 +29,12 @@ $('#drive').onclick=e=>{if(still)return;e.preventDefault();const h=$('.hero');if
 
 /* polish: a hazy layer over the real photo, rubbed away */
 const rub=$('#rub'),cv=$('#haze'),pad=$('.pad'),pt=$('#p-text'),pb=$('#p-do');let cx=null,W=0,H=0,done=false,last=null,moves=0,busy=false;
-function polishText(){const a=done?['There they are. Straight lines mean the paint is smooth.','Itu dia. Garis lurus bermakna catnya licin.']:['Rub the bonnet side to side. Look for the hexagons.','Gosok bonet dari sisi ke sisi. Cari heksagon.'];pt.textContent=t(...a);
+function polishText(){const a=done?['There they are. Clean lines, smooth paint.','Itu dia. Garis kemas, cat licin.']:['Rub the bonnet side to side. Look for the hexagons.','Gosok bonet dari sisi ke sisi. Cari heksagon.'];pt.textContent=t(...a);
  pb.firstElementChild.textContent=done?t('Make it dusty again','Jadikan berdebu semula'):t('Polish it for me','Gilapkan untuk saya')}
 function haze(){const im=$('img',rub);if(!im.complete||!im.naturalWidth)return;const r=rub.getBoundingClientRect();W=cv.width=Math.round(r.width);H=cv.height=Math.round(r.height);cx=cv.getContext&&cv.getContext('2d');if(!cx||!W)return;
  const pos=getComputedStyle(im).objectPosition.split(' ').map(parseFloat),k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;
- const s=document.createElement('canvas'),q=26;s.width=q;s.height=Math.max(8,Math.round(q*H/W));const c=s.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(im,(W-w)*(pos[0]||50)/100*q/W,(H-h)*(pos[1]||50)/100*q/W,w*q/W,h*q/W);
- cx.globalCompositeOperation='source-over';cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(s,0,0,W,H);cx.fillStyle='rgba(104,108,116,.5)';cx.fillRect(0,0,W,H);
+ const s=document.createElement('canvas'),q=Math.max(26,Math.round(W/26));s.width=q;s.height=Math.max(8,Math.round(q*H/W));const c=s.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(im,(W-w)*(pos[0]||50)/100*q/W,(H-h)*(pos[1]||50)/100*q/W,w*q/W,h*q/W);
+ cx.globalCompositeOperation='source-over';cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(s,0,0,W,H);cx.fillStyle='rgba(104,108,116,.44)';cx.fillRect(0,0,W,H);
  cx.lineWidth=.7;for(let i=0;i<420;i++){const x=Math.random()*W,y=H*.25+Math.random()*H*.75,R=14+Math.random()*90,a=Math.random()*7;cx.strokeStyle='rgba(235,238,244,'+(.05+Math.random()*.12).toFixed(2)+')';cx.beginPath();cx.arc(x,y,R,a,a+.5+Math.random());cx.stroke()}
  done=false;last=null;moves=0;rub.classList.remove('clean');pad.classList.add('idle');polishText()}
 function wipe(x,y){if(!cx||done)return;const R=Math.max(54,W*.06);cx.globalCompositeOperation='destination-out';const p=last||[x,y],n=Math.max(1,Math.ceil(Math.hypot(x-p[0],y-p[1])/(R/3)));
