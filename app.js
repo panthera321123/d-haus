@@ -2,6 +2,7 @@
 const D=window.D,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let bm=false;const t=(a,b)=>bm?b:a;
+const HT=document.documentElement,Q=new URLSearchParams(location.search),pic=Q.has('pic');
 const KEY='dhaus-demo';let mem={};try{mem=JSON.parse(localStorage.getItem(KEY)||'{}');if(!mem.t||Date.now()-mem.t>864e5)mem={}}catch(e){mem={}}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),l:bm?'bm':'en',s:[...picked],b:branch(),v:vlt}))}catch(e){}};
 const picked=new Set((mem.s||[]).filter(k=>D.S[k]));let vlt=mem.v||'';
@@ -23,30 +24,32 @@ function openNow(){const h=now().h,on=h>=9&&h<20;$$('[data-open]').forEach(n=>{n
 /* menu, opening switch */
 const nav=$('#nav'),bg=$('.burger');bg.onclick=()=>bg.setAttribute('aria-expanded',nav.classList.toggle('open'));
 nav.onclick=e=>{if(e.target.closest('a')){nav.classList.remove('open');bg.setAttribute('aria-expanded',false)}};
-$$('[data-v]').forEach(b=>b.onclick=()=>{$$('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('[data-hero]').forEach(h=>h.hidden=h.dataset.hero!==b.dataset.v);scrollTo(0,0)});
-$('#drive').onclick=e=>{if(still)return;e.preventDefault();const h=$('.hero');if(h.classList.contains('driving'))return;h.classList.add('driving');
- setTimeout(()=>{$('#polish').scrollIntoView({behavior:'instant'})},1050);setTimeout(()=>h.classList.remove('driving'),1500)};
+const ver=v=>{document.body.dataset.v=v;$$('button[data-v]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v))};
+$$('button[data-v]').forEach(b=>b.onclick=()=>{ver(b.dataset.v);scrollTo(0,0);enter()});ver(Q.get('v')==='2'?'2':'1');
 
 /* polish: a hazy layer over the real photo, rubbed away */
 const rub=$('#rub'),cv=$('#haze'),pad=$('.pad'),pt=$('#p-text'),pb=$('#p-do');let cx=null,W=0,H=0,done=false,last=null,moves=0,busy=false;
-function polishText(){const a=done?['There they are. Clean lines, smooth paint.','Itu dia. Garis kemas, cat licin.']:['Rub the bonnet side to side. Look for the hexagons.','Gosok bonet dari sisi ke sisi. Cari heksagon.'];pt.textContent=t(...a);
- pb.firstElementChild.textContent=done?t('Make it dusty again','Jadikan berdebu semula'):t('Polish it for me','Gilapkan untuk saya')}
+function polishText(){pt.textContent=done?t('Real customer’s car, real reflection.','Kereta pelanggan, pantulan sebenar.'):t('Rub the bonnet side to side.','Gosok bonet dari sisi ke sisi.');
+ pb.firstElementChild.textContent=done?t('Dust it again','Biar berdebu semula'):t('Polish it for me','Gilapkan untuk saya')}
 function haze(){const im=$('img',rub);if(!im.complete||!im.naturalWidth)return;const r=rub.getBoundingClientRect();W=cv.width=Math.round(r.width);H=cv.height=Math.round(r.height);cx=cv.getContext&&cv.getContext('2d');if(!cx||!W)return;
  const pos=getComputedStyle(im).objectPosition.split(' ').map(parseFloat),k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;
  const s=document.createElement('canvas'),q=Math.max(26,Math.round(W/26));s.width=q;s.height=Math.max(8,Math.round(q*H/W));const c=s.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(im,(W-w)*(pos[0]||50)/100*q/W,(H-h)*(pos[1]||50)/100*q/W,w*q/W,h*q/W);
  cx.globalCompositeOperation='source-over';cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(s,0,0,W,H);cx.fillStyle='rgba(104,108,116,.44)';cx.fillRect(0,0,W,H);
  cx.lineWidth=.7;for(let i=0;i<420;i++){const x=Math.random()*W,y=H*.25+Math.random()*H*.75,R=14+Math.random()*90,a=Math.random()*7;cx.strokeStyle='rgba(235,238,244,'+(.05+Math.random()*.12).toFixed(2)+')';cx.beginPath();cx.arc(x,y,R,a,a+.5+Math.random());cx.stroke()}
- done=false;last=null;moves=0;rub.classList.remove('clean');pad.classList.add('idle');polishText()}
+ done=false;last=null;moves=0;rub.classList.remove('clean');0;polishText()}
 function wipe(x,y){if(!cx||done)return;const R=Math.max(54,W*.06);cx.globalCompositeOperation='destination-out';const p=last||[x,y],n=Math.max(1,Math.ceil(Math.hypot(x-p[0],y-p[1])/(R/3)));
  for(let i=1;i<=n;i++){const X=p[0]+(x-p[0])*i/n,Y=p[1]+(y-p[1])*i/n,g=cx.createRadialGradient(X,Y,R*.2,X,Y,R);g.addColorStop(0,'rgba(0,0,0,.75)');g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.fillRect(X-R,Y-R,2*R,2*R)}
- last=[x,y];pad.classList.remove('idle');pad.style.left=x+'px';pad.style.top=y+'px';if(++moves%14===0&&cleared()>.34)finish()}
+ last=[x,y];pad.style.left=x+'px';pad.style.top=y+'px';if(++moves%14===0&&!busy&&cleared()>.5)finish()}
 function cleared(){const s=document.createElement('canvas');s.width=s.height=24;const c=s.getContext('2d');c.drawImage(cv,0,0,24,24);const a=c.getImageData(0,0,24,24).data;let n=0;for(let i=3;i<a.length;i+=4)if(a[i]<120)n++;return n/576}
 function finish(){done=true;rub.classList.add('clean');polishText()}
 const at=e=>{const r=rub.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-rub.addEventListener('pointerdown',e=>{last=null;wipe(...at(e))});rub.addEventListener('pointermove',e=>{if(!busy&&(e.pointerType==='mouse'||e.buttons))wipe(...at(e))});
+rub.addEventListener('pointerdown',e=>{if(busy){busy=false;pad.classList.remove('spin')}last=null;wipe(...at(e))});rub.addEventListener('pointermove',e=>{if(!busy&&(e.pointerType==='mouse'||e.buttons))wipe(...at(e))});
 ['pointerup','pointercancel','pointerleave'].forEach(n=>rub.addEventListener(n,()=>last=null));
-pb.onclick=()=>{if(busy)return;if(done)return haze();if(still||!cx)return finish();busy=true;last=null;const t0=performance.now(),run=n=>{const p=Math.min(1,(n-t0)/1500);wipe(W*(.5+.38*Math.sin(p*22)),H*(.3+.6*p));if(p<1&&!done)requestAnimationFrame(run);else{busy=false;finish()}};requestAnimationFrame(run)};
-{const im=$('img',rub);if(im.complete)haze();else im.addEventListener('load',haze);let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;if(!done)haze()}})}
+function buff(ms){if(still||pic||!cx)return finish();busy=true;last=null;pad.classList.add('spin');const t0=performance.now(),run=n=>{if(!busy)return;const p=Math.min(1,(n-t0)/ms);wipe(W*(.5+.46*Math.sin(p*19-1.5)),H*(.16+.74*p));if(p<1)requestAnimationFrame(run);else{busy=false;pad.classList.remove('spin');finish()}};requestAnimationFrame(run)}
+pb.onclick=()=>{if(busy)return;done?haze():buff(1500)};
+function enter(){const im=$('img',rub);busy=false;if(still||pic){HT.className='still';finish();return}HT.className='pre';const go=()=>{if(HT.className!=='pre')return;HT.className='play';haze();if(document.body.dataset.v==='1')setTimeout(()=>{if(!done&&!moves)buff(2100)},520)};
+ Promise.race([im.decode?im.decode().catch(()=>0):0,new Promise(r=>setTimeout(r,1600))]).then(()=>setTimeout(go,120))}
+{let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;if(!done)haze()}})}
 
 /* services */
 $$('.s').forEach(li=>{const b=$('.s-n',li),d=$('.s-d',li);b.onclick=()=>{const was=b.getAttribute('aria-expanded')==='true';$$('.s').forEach(o=>{$('.s-n',o).setAttribute('aria-expanded',false);$('.s-d',o).hidden=true});if(!was){b.setAttribute('aria-expanded',true);d.hidden=false}
@@ -90,4 +93,4 @@ $('#send').onclick=()=>{const d=$('[name=day]:checked'),h=+$('#time').value,n=no
 const bar=$('#bar'),see=()=>{const y=scrollY,p=$('#polish').offsetTop+$('#polish').offsetHeight-200,b=$('#book').getBoundingClientRect();bar.hidden=!(y>p&&b.top>innerHeight*.7)};addEventListener('scroll',see,{passive:true});
 
 if(mem.b&&D.B[mem.b])$('[name=branch][value='+mem.b+']').checked=true;
-tint();const q=new URLSearchParams(location.search).get('lang');lang(q==='bm'||q==='ms'?'bm':q==='en'?'en':mem.l||'en');see();setInterval(openNow,6e4)})();
+if(pic)document.body.classList.add('pic');tint();const q=new URLSearchParams(location.search).get('lang');lang(q==='bm'||q==='ms'?'bm':q==='en'?'en':mem.l||'en');see();enter();setInterval(openNow,6e4)})();
